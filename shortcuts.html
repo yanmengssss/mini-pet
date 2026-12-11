@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniPet 快捷键设置</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #faf9f6;
+        color: #1f2329;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC',
+          'Microsoft YaHei', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+      .shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .header {
+        padding: 16px 20px 12px;
+        background: #f5f4f0;
+        border-bottom: 1px solid #e6e3dc;
+      }
+      .title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1f2329;
+      }
+      .subtitle {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #7c7970;
+      }
+      .list {
+        flex: 1;
+        padding: 14px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 14px;
+        border-radius: 10px;
+        background: #ffffff;
+        border: 1px solid #e8e5dd;
+      }
+      .row-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .row-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #1f2329;
+      }
+      .row-desc {
+        font-size: 11.5px;
+        color: #8c8a82;
+      }
+      .recorder-btn {
+        min-width: 136px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #dcd8ce;
+        background: #f5f4f0;
+        color: #2b2d33;
+        font-size: 12.5px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+      .recorder-btn:hover {
+        border-color: #c8c1b2;
+        background: #efede6;
+      }
+      .recorder-btn.recording {
+        border-color: #e2a724;
+        background: #fae29c;
+        color: #5c4200;
+        box-shadow: 0 0 0 3px rgba(235, 180, 52, 0.25);
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 20px 14px;
+        border-top: 1px solid #e6e3dc;
+        background: #f5f4f0;
+      }
+      .status {
+        font-size: 12px;
+        color: #6f6c64;
+      }
+      .status.ok {
+        color: #2c7a4b;
+      }
+      .status.err {
+        color: #c93b3b;
+      }
+      .reset-btn {
+        height: 30px;
+        padding: 0 12px;
+        border: 1px solid #dcd8ce;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #4b4840;
+        font-size: 12.5px;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .reset-btn:hover {
+        background: #f0ede4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="header">
+        <div class="title">全局快捷键设置</div>
+        <div class="subtitle">点击右侧按键框后直接按下组合键（需含 Ctrl / Shift / Alt + 字母、数字或 F1~F12）</div>
+      </header>
+
+      <main class="list">
+        <div class="row">
+          <div class="row-info">
+            <span class="row-name">显示 / 隐藏宠物</span>
+            <span class="row-desc">全局老板键</span>
+          </div>
+          <button class="recorder-btn" data-key="toggleVisible">Alt+P</button>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <span class="row-name">打开 / 隐藏备忘录</span>
+            <span class="row-desc">随时记录灵感与待办</span>
+          </div>
+          <button class="recorder-btn" data-key="toggleNotes">Ctrl+Shift+N</button>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <span class="row-name">打开 / 隐藏翻译窗口</span>
+            <span class="row-desc">快速输入或粘贴图片翻译</span>
+          </div>
+          <button class="recorder-btn" data-key="toggleTranslate">Ctrl+Shift+T</button>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <span class="row-name">截图提取 &amp; 翻译</span>
+            <span class="row-desc">框选屏幕文字并自动翻译</span>
+          </div>
+          <button class="recorder-btn" data-key="screenOcr">Ctrl+Shift+Q</button>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <span id="status-msg" class="status">修改后立即生效</span>
+        <button id="reset-btn" class="reset-btn">恢复默认</button>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/shortcuts-app.ts"></script>
+  </body>
+</html>

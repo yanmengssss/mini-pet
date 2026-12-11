@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniPet 备忘录</title>
+  </head>
+  <body>
+    <div class="notes-shell">
+      <!-- 左侧备忘录列表栏（macOS Notes 风格） -->
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              id="search-input"
+              class="search-input"
+              type="text"
+              placeholder="搜索备忘录"
+              autocomplete="off"
+            />
+          </div>
+          <button id="new-note-btn" class="new-note-btn" title="新建备忘录 (Ctrl+N)">✏️</button>
+        </div>
+
+        <div id="note-list" class="note-list" role="listbox" aria-label="备忘录列表"></div>
+
+        <div class="sidebar-footer">
+          <span id="note-count">0 条备忘录</span>
+        </div>
+      </aside>
+
+      <!-- 右侧主编辑区 -->
+      <main class="editor-pane">
+        <header class="editor-toolbar">
+          <div id="editor-meta" class="editor-meta"></div>
+          <div class="editor-actions">
+            <button id="pin-btn" class="action-btn" title="把标题挂在猫猫头顶">📌 挂头顶</button>
+            <button id="todo-btn" class="action-btn icon-btn" title="插入待办项">☑</button>
+            <button id="copy-btn" class="action-btn icon-btn" title="复制全文">📋</button>
+            <button id="delete-btn" class="action-btn icon-btn danger" title="删除当前备忘录">🗑️</button>
+          </div>
+        </header>
+
+        <div class="editor-canvas">
+          <input
+            id="note-title-input"
+            class="note-title-input"
+            type="text"
+            placeholder="标题"
+            autocomplete="off"
+          />
+          <textarea
+            id="note-body-textarea"
+            class="note-body-textarea"
+            spellcheck="false"
+            placeholder="在这里写下内容…"
+          ></textarea>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/src/notes-app.ts"></script>
+  </body>
+</html>

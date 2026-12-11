@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniPet 翻译 &amp; 文字提取</title>
+  </head>
+  <body>
+    <div id="app-shell" class="translate-shell">
+      <header class="top-bar">
+        <div class="lang-group">
+          <select id="from-lang" class="select-ctrl" title="源语言">
+            <option value="auto">自动检测</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+            <option value="ru">Русский</option>
+          </select>
+
+          <button id="swap-btn" class="icon-btn" title="交换语言">⇄</button>
+
+          <select id="to-lang" class="select-ctrl" title="目标语言">
+            <option value="auto">智能中英</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+            <option value="ru">Русский</option>
+          </select>
+        </div>
+
+        <div class="tool-group">
+          <select id="engine-select" class="select-ctrl" title="翻译引擎">
+            <option value="auto">智能切换</option>
+            <option value="bing">Bing 翻译</option>
+            <option value="google">Google</option>
+            <option value="mymemory">MyMemory</option>
+          </select>
+
+          <select id="ocr-lang" class="select-ctrl ocr-select" title="系统 OCR 语言">
+            <option value="auto">OCR: 系统默认</option>
+          </select>
+
+          <button id="capture-btn" class="primary-btn" title="截图提取文字 (Ctrl+Shift+Q)">
+            📷 截图提取
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section id="source-pane" class="pane source-pane">
+          <div class="pane-header">
+            <span class="pane-title">原文 / 提取文字</span>
+            <div class="pane-actions">
+              <span id="char-count" class="meta-text">0 字</span>
+              <button id="upload-img-btn" class="mini-btn" title="选择图片提取文字">🖼️ 图片</button>
+              <button id="copy-src-btn" class="mini-btn" title="复制原文">📋 复制</button>
+              <button id="clear-btn" class="mini-btn" title="清空">清空</button>
+            </div>
+          </div>
+          <textarea
+            id="source-text"
+            class="text-area"
+            spellcheck="false"
+            placeholder="输入要翻译的文字，或按 Alt+Q 截图提取；也支持直接拖拽图片或 Ctrl+V 粘贴图片到这里识别…"
+          ></textarea>
+          <input id="file-input" type="file" accept="image/*" hidden />
+        </section>
+
+        <section class="pane target-pane">
+          <div class="pane-header">
+            <div class="pane-title-wrap">
+              <span class="pane-title">译文</span>
+              <span id="status-badge" class="status-badge"></span>
+            </div>
+            <div class="pane-actions">
+              <button id="translate-btn" class="mini-btn accent" title="立即翻译 (Ctrl+Enter)">
+                翻译
+              </button>
+              <button id="copy-dst-btn" class="mini-btn" title="复制译文">📋 复制</button>
+            </div>
+          </div>
+          <div id="target-text" class="result-area empty">译文将显示在这里…</div>
+        </section>
+      </main>
+
+      <footer class="footer-bar">
+        <span id="shortcut-hint"
+          >快捷键：<b id="hk-translate">Ctrl+Shift+T</b> 显隐翻译 ·
+          <b id="hk-ocr">Ctrl+Shift+Q</b> 截图提取 · <b>Ctrl+Enter</b> 立即翻译</span
+        >
+        <div class="footer-right">
+          <span id="toast-msg" class="toast-msg"></span>
+          <button id="shortcuts-btn" class="mini-btn" title="自定义全局快捷键">⌨️ 快捷键</button>
+        </div>
+      </footer>
+
+      <div id="drop-overlay" class="drop-overlay hidden">
+        <div class="drop-card">松开鼠标，立即用系统 OCR 提取图片中的文字</div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/translate-app.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniPet 区域截图</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+      }
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        cursor: crosshair;
+        background: #000;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+      }
+      #bg-img {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        object-fit: fill;
+        pointer-events: none;
+      }
+      #mask {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.36);
+        pointer-events: none;
+      }
+      #selection {
+        position: fixed;
+        display: none;
+        border: 2px solid #f5c84c;
+        box-shadow: 0 0 0 99999px rgba(0, 0, 0, 0.36);
+        background: transparent;
+        pointer-events: none;
+      }
+      #size-tag {
+        position: fixed;
+        display: none;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: rgba(24, 24, 27, 0.86);
+        color: #fff;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+      }
+      #tip {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 7px 16px;
+        border-radius: 999px;
+        background: rgba(24, 24, 27, 0.82);
+        color: #f8f7f3;
+        font-size: 13px;
+        letter-spacing: 0.2px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <img id="bg-img" alt="" />
+    <div id="mask"></div>
+    <div id="selection"></div>
+    <div id="size-tag"></div>
+    <div id="tip">拖动鼠标框选要提取文字的区域 · 右键或 Esc 取消</div>
+    <script type="module" src="/src/capture-app.ts"></script>
+  </body>
+</html>

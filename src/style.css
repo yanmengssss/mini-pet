@@ -1,0 +1,701 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+}
+
+/* 头顶极简便签胶囊 */
+.note-pill {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 236px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 249, 232, 0.94);
+  color: #4a3f2d;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(31, 38, 66, 0.12), 0 0 0 1px rgba(255, 224, 150, 0.7) inset;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 22;
+}
+
+.note-pill:hover {
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.note-pill.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.note-pill #note-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 对话气泡 */
+.bubble {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  max-width: 232px;
+  padding: 8px 13px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #2d3142;
+  font-size: 12.2px;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(31, 38, 66, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.2s ease;
+  pointer-events: none;
+  z-index: 24;
+}
+
+#app.has-note .bubble {
+  top: 34px;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: 2px;
+}
+
+.bubble.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+}
+
+/* 宠物画布区域 */
+.pet-stage {
+  position: relative;
+  width: 210px;
+  height: 204px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pet-stage:active {
+  cursor: grabbing;
+}
+
+.pet-stage.scale-sm {
+  transform: scale(0.8);
+}
+
+.pet-stage.scale-md {
+  transform: scale(1);
+}
+
+.pet-stage.scale-lg {
+  transform: scale(1.14);
+}
+
+.pet-layer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pet-layer.hidden {
+  display: none;
+}
+
+#live2d-canvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 宠物呼吸与漂浮动画 */
+.pet-svg {
+  width: 210px;
+  height: 200px;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px rgba(31, 38, 66, 0.16));
+  transform-origin: center bottom;
+}
+
+.pet-svg.pet-land-bounce {
+  animation: jellyBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pet-float {
+  animation: petFloat 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* 听歌律动点头 */
+.pet-stage.is-music .pet-float {
+  animation: musicBob 0.72s ease-in-out infinite;
+}
+
+/* 被拎起拖拽状态：飞机耳 + 身体晃动 + 爪子乱蹬 */
+.pet-stage.is-dragging .pet-float {
+  animation: petScruffWiggle 0.32s ease-in-out infinite;
+}
+
+.pet-stage.is-dragging #ear-left {
+  transform: rotate(-28deg) translateY(4px);
+}
+
+.pet-stage.is-dragging #ear-right {
+  transform: rotate(28deg) translateY(4px);
+}
+
+.pet-stage.is-dragging #paw-left {
+  animation: pawDangleLeft 0.24s ease-in-out infinite;
+}
+
+.pet-stage.is-dragging #paw-right {
+  animation: pawDangleRight 0.24s ease-in-out infinite;
+}
+
+.pet-stage.is-sleeping .pet-float {
+  animation: petSleepFloat 4.8s ease-in-out infinite;
+}
+
+.pet-tail {
+  transform-origin: 152px 144px;
+  animation: tailSway 2.8s ease-in-out infinite;
+}
+
+.pet-stage.is-music .pet-tail {
+  animation-duration: 0.72s;
+}
+
+.pet-stage.is-sleeping .pet-tail {
+  animation-duration: 5.5s;
+}
+
+.pet-paw {
+  transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pet-paw.paw-tap {
+  transform: translateY(7px) scale(1.1, 0.88);
+}
+
+.pet-paw.paw-click {
+  transform: translate(36px, 7px) scale(1.06, 0.88);
+}
+
+.kb-key {
+  transition: fill 0.08s ease, transform 0.08s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kb-key.key-active {
+  transform: translateY(1.5px);
+}
+
+.mouse-btn {
+  transition: fill 0.08s ease;
+}
+
+.pet-ear {
+  transition: transform 0.14s ease-out;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.pet-ear.ear-twitch-left {
+  transform: rotate(-10deg);
+}
+
+.pet-ear.ear-twitch-right {
+  transform: rotate(10deg);
+}
+
+/* Zzz 特效 */
+.zzz-item {
+  font-weight: 700;
+  fill: #6c7a9c;
+  opacity: 0;
+  animation: zzzFloat 2.8s ease-in-out infinite;
+}
+
+.zzz-item.z2 {
+  animation-delay: 0.9s;
+}
+
+.zzz-item.z3 {
+  animation-delay: 1.8s;
+}
+
+/* 音符特效 */
+.note-item {
+  font-weight: 700;
+  fill: #ff85a1;
+  opacity: 0;
+  animation: noteFloat 1.6s ease-in-out infinite;
+}
+
+.note-item.n2 {
+  fill: #6c8cff;
+  animation-delay: 0.8s;
+}
+
+/* 小火苗 / 汗滴 / 台灯 / 吃小鱼干 */
+.flame-flicker {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: flameFlicker 0.35s ease-in-out infinite;
+}
+
+.sweat-drop {
+  animation: sweatDrop 1.2s ease-in-out infinite;
+}
+
+.lamp-halo {
+  animation: lampPulse 3.6s ease-in-out infinite;
+}
+
+.mouth-chew {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mouthChew 0.28s ease-in-out infinite;
+}
+
+.fish-eat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fishShrink 2.1s ease-in forwards;
+}
+
+@keyframes petFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-5px) scaleY(1.015);
+  }
+}
+
+@keyframes musicBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3.5deg);
+  }
+}
+
+@keyframes petSleepFloat {
+  0%,
+  100% {
+    transform: translateY(2px) scaleY(0.985);
+  }
+  50% {
+    transform: translateY(-2px) scaleY(1.01);
+  }
+}
+
+@keyframes petScruffWiggle {
+  0%,
+  100% {
+    transform: rotate(-6deg) translateY(-5px);
+  }
+  50% {
+    transform: rotate(6deg) translateY(-1px);
+  }
+}
+
+@keyframes pawDangleLeft {
+  0%,
+  100% {
+    transform: translate(-2px, -6px) rotate(-18deg);
+  }
+  50% {
+    transform: translate(2px, -2px) rotate(14deg);
+  }
+}
+
+@keyframes pawDangleRight {
+  0%,
+  100% {
+    transform: translate(2px, -2px) rotate(16deg);
+  }
+  50% {
+    transform: translate(-2px, -6px) rotate(-14deg);
+  }
+}
+
+@keyframes jellyBounce {
+  0% {
+    transform: scale(1.06, 0.92);
+  }
+  45% {
+    transform: scale(0.95, 1.06);
+  }
+  75% {
+    transform: scale(1.02, 0.98);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes zzzFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.75);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -18px) scale(1.15);
+  }
+}
+
+@keyframes noteFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.75) rotate(-8deg);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -20px) scale(1.12) rotate(10deg);
+  }
+}
+
+@keyframes flameFlicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.12, 0.9);
+  }
+}
+
+@keyframes sweatDrop {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 0.55;
+  }
+}
+
+@keyframes lampPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes mouthChew {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes fishShrink {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.2);
+  }
+}
+
+@keyframes tailSway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+/* 番茄钟 / 专注状态条 */
+.status-pill {
+  position: absolute;
+  bottom: 74px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(34, 38, 56, 0.84);
+  color: #fff;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 15;
+}
+
+.status-pill.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  box-shadow: 0 0 8px #ff6b6b;
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+/* 极简悬浮工具条（紧凑双排） */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 7px;
+  margin-top: 2px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(31, 38, 66, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 25;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.toolbar.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+}
+
+.tool-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.tool-btn:hover {
+  background: rgba(45, 49, 66, 0.08);
+  transform: translateY(-1px) scale(1.08);
+}
+
+.tool-btn.active {
+  background: rgba(255, 107, 107, 0.18);
+}
+
+/* 轻量配置弹窗 */
+.modal {
+  position: absolute;
+  inset: 14px;
+  margin: auto;
+  height: fit-content;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(20, 24, 42, 0.24);
+  z-index: 40;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.modal.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.95);
+}
+
+.modal-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #2d3142;
+  margin-bottom: 6px;
+}
+
+.modal-desc {
+  font-size: 11.5px;
+  color: #646a7d;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.modal-desc code {
+  background: rgba(45, 49, 66, 0.07);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid rgba(45, 49, 66, 0.16);
+  border-radius: 10px;
+  font-size: 12px;
+  color: #2d3142;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.modal-input:focus {
+  border-color: #6c8cff;
+  box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.16);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.modal-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.modal-btn.secondary {
+  background: rgba(45, 49, 66, 0.08);
+  color: #3f4558;
+}
+
+.modal-btn.primary {
+  background: #2d3142;
+  color: #fff;
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  color: #888ea2;
+  cursor: pointer;
+}
+
+/* 浮动小爱心特效 */
+.sparkle {
+  position: absolute;
+  font-size: 14px;
+  pointer-events: none;
+  animation: floatUp 0.9s ease-out forwards;
+  z-index: 30;
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -34px) scale(1.25);
+  }
+}

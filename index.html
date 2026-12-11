@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniPet</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- 头顶极简便签（常驻提醒当前置顶备忘录，点击打开备忘录） -->
+      <button id="note-pill" class="note-pill hidden" title="点击打开备忘录">
+        <span class="note-pin">📌</span>
+        <span id="note-text"></span>
+      </button>
+
+      <!-- 对话气泡 -->
+      <div id="bubble" class="bubble hidden" aria-live="polite">
+        <span id="bubble-text"></span>
+      </div>
+
+      <!-- 宠物画布区域 -->
+      <div id="pet-stage" class="pet-stage">
+        <!-- 默认极简示例宠物（SVG） -->
+        <div id="svg-pet-container" class="pet-layer"></div>
+        <!-- 预留 Live2D 画布容器 -->
+        <canvas id="live2d-canvas" class="pet-layer hidden"></canvas>
+      </div>
+
+      <!-- 番茄钟 / 状态角标 -->
+      <div id="status-pill" class="status-pill hidden">
+        <span class="status-dot"></span>
+        <span id="status-text">25:00</span>
+      </div>
+
+      <!-- 极简悬浮工具条（悬停或右键显示，紧凑双排） -->
+      <div id="toolbar" class="toolbar hidden">
+        <div class="toolbar-row">
+          <button class="tool-btn" data-action="feed" title="投喂小鱼干">🐟</button>
+          <button class="tool-btn" data-action="pomodoro" title="番茄钟 (25m)">🍅</button>
+          <button class="tool-btn" data-action="water" title="喝水提醒 (45m)">💧</button>
+          <button class="tool-btn" data-action="noise" title="专注白噪音">🌧️</button>
+          <button class="tool-btn" data-action="music" title="听歌律动模式">🎧</button>
+          <button class="tool-btn" data-action="note" title="打开备忘录 (Ctrl+Shift+N)">📝</button>
+        </div>
+        <div class="toolbar-row">
+          <button class="tool-btn" data-action="accessory" title="切换挂件">👑</button>
+          <button class="tool-btn" data-action="theme" title="切换皮肤">🎨</button>
+          <button class="tool-btn" data-action="scale" title="切换大小">🔍</button>
+          <button class="tool-btn" data-action="sfx" title="轻音效开关">🔊</button>
+          <button class="tool-btn" data-action="stats" title="统计与亲密度">⌨️</button>
+          <button class="tool-btn" data-action="live2d" title="加载 Live2D 模型">🎭</button>
+        </div>
+      </div>
+
+      <!-- 轻量 Live2D 模型配置弹窗 -->
+      <div id="live2d-modal" class="modal hidden">
+        <div class="modal-title">Live2D 模型接入</div>
+        <p class="modal-desc">
+          输入本地/在线 <code>model3.json</code> 地址即可切换，或切回极简示例宠。
+        </p>
+        <input
+          id="live2d-url-input"
+          class="modal-input"
+          type="text"
+          placeholder="例如: /models/hiyori/hiyori_pro_t11.model3.json"
+        />
+        <div class="modal-actions">
+          <button id="live2d-reset-btn" class="modal-btn secondary">用回示例宠</button>
+          <button id="live2d-load-btn" class="modal-btn primary">加载模型</button>
+        </div>
+        <button id="live2d-close-btn" class="modal-close" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
